@@ -1,4 +1,4 @@
-enum MessageType { text, image, video, file, capsule }
+enum MessageType { text, image, video, file, voice, capsule }
 
 class MessageModel {
   final String id;
@@ -71,7 +71,7 @@ class MessageModel {
       senderName: map['sender_name'] ?? '',
       text: map['text'] ?? '',
       type: MessageType.values.firstWhere(
-        (e) => e.name == (map['type'] ?? 'text'),
+            (e) => e.name == (map['type'] ?? 'text'),
         orElse: () => MessageType.text,
       ),
       mediaUrl: map['media_url'] ?? '',

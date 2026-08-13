@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'cores/providers/auth_provider.dart';
 import 'cores/providers/chat_provider.dart';
@@ -10,9 +11,13 @@ import 'screens/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ///load .env file
+  await dotenv.load(fileName: ".env");
 
-  // MANUAL STEP: fill in your Supabase URL + anon key in lib/utils/constants.dart
+  ///supabase initialization
   await SupabaseService.initialize();
+
+  ///notification initialization
   await NotificationService.initialize();
 
   runApp(const ChronicleApp());

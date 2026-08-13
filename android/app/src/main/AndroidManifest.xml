@@ -1,6 +1,27 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Internet - Supabase se connect karne ke liye (zaroori) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Camera - photo lene ke liye (image_picker camera source) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Microphone - voice notes record karne ke liye -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Storage - gallery se photo/video pick karne ke liye -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+    <!-- Android 13+ (API 33+) ke liye naya granular media permission -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <!-- Notifications - Android 13+ pe explicit permission chahiye hoti hai -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
-        android:label="zenvyrolab_independent_communication_app"
+        android:label="Chronicle"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

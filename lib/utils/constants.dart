@@ -1,9 +1,11 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 /// Supabase project credentials.
 /// MANUAL STEP: replace these with your own project's values from
 /// Supabase Dashboard -> Project Settings -> API.
 class SupabaseConfig {
-  static const String url = 'https://puxdmabrrnxaikqnmgkr.supabase.co';
-  static const String anonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1eGRtYWJycm54YWlrcW5tZ2tyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzNDMwMTEsImV4cCI6MjEwMTkxOTAxMX0.8e3NGQGsGgTeCnL5bk4QnDm9t5Qg8eaBALsSQ1z96Is';
+  static final String url = dotenv.env['SUPABASE_URL']??'';
+  static final String anonKey = dotenv.env['SUPABASE_ANOAN_KEY']??'';
 }
 
 class SupabaseTables {

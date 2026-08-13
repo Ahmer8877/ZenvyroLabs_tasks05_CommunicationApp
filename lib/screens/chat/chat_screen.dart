@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
 import '../../cores/models/message_model.dart';
 import '../../cores/models/user_model.dart';
@@ -32,6 +34,12 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _sending = false;
 
   UserModel? _otherUser;
+
+  // --- Voice note recording state ---
+  final _audioRecorder = AudioRecorder();
+  bool _isRecording = false;
+  Duration _recordElapsed = Duration.zero;
+  Timer? _recordTimer;
 
   @override
   void initState() {
@@ -93,11 +101,157 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  Future<void> _sendVideo() async {
+    final picked = await ImagePicker().pickVideo(source: ImageSource.gallery);
+    if (picked == null) return;
+    final user = context.read<AuthProvider>().currentUser;
+    if (user == null) return;
+
+    setState(() => _sending = true);
+    try {
+      final url = await _storageService.uploadChatMedia(File(picked.path), widget.chatId);
+      final message = MessageModel(
+        id: _uuid.v4(),
+        chatId: widget.chatId,
+        senderId: user.id,
+        senderName: user.name,
+        type: MessageType.video,
+        mediaUrl: url,
+      );
+      await context.read<ChatProvider>().sendMessage(message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  void _showAttachmentSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          child: Material(
+            color: Theme.of(context).brightness == Brightness.dark ? AppColors.darkSurface : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: AppColors.twilightViolet,
+                      child: Icon(Icons.image, color: Colors.white),
+                    ),
+                    title: const Text('Photo'),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _sendImage();
+                    },
+                  ),
+                  ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: AppColors.duskyRose,
+                      child: Icon(Icons.videocam, color: Colors.white),
+                    ),
+                    title: const Text('Video'),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _sendVideo();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openCapsuleCreator() {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => CreateCapsuleScreen(chatId: widget.chatId)),
     );
+  }
+
+  // --- Voice note recording ---
+
+  Future<void> _startRecording() async {
+    final hasPermission = await _audioRecorder.hasPermission();
+    if (!hasPermission) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Microphone permission is required to record a voice note')),
+        );
+      }
+      return;
+    }
+
+    final path = '${Directory.systemTemp.path}/${_uuid.v4()}.m4a';
+    await _audioRecorder.start(const RecordConfig(), path: path);
+
+    setState(() {
+      _isRecording = true;
+      _recordElapsed = Duration.zero;
+    });
+
+    _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _recordElapsed += const Duration(seconds: 1));
+    });
+  }
+
+  Future<void> _cancelRecording() async {
+    _recordTimer?.cancel();
+    final path = await _audioRecorder.stop();
+    if (path != null) {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    }
+    if (mounted) setState(() => _isRecording = false);
+  }
+
+  Future<void> _stopRecordingAndSend() async {
+    _recordTimer?.cancel();
+    final path = await _audioRecorder.stop();
+    if (mounted) setState(() => _isRecording = false);
+    if (path == null) return;
+
+    final user = context.read<AuthProvider>().currentUser;
+    if (user == null) return;
+
+    setState(() => _sending = true);
+    try {
+      final url = await _storageService.uploadChatMedia(File(path), widget.chatId);
+      final message = MessageModel(
+        id: _uuid.v4(),
+        chatId: widget.chatId,
+        senderId: user.id,
+        senderName: user.name,
+        type: MessageType.voice,
+        mediaUrl: url,
+      );
+      await context.read<ChatProvider>().sendMessage(message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  String _formatElapsed(Duration d) {
+    final minutes = d.inMinutes.remainder(60).toString().padLeft(1, '0');
+    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  void dispose() {
+    _recordTimer?.cancel();
+    _audioRecorder.dispose();
+    _textController.dispose();
+    super.dispose();
   }
 
   /// Takes messages in chronological order (oldest -> newest) and returns a
@@ -189,6 +343,8 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildInputBar() {
+    if (_isRecording) return _buildRecordingBar();
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -199,7 +355,7 @@ class _ChatScreenState extends State<ChatScreen> {
               tooltip: 'Send a time capsule',
               onPressed: _openCapsuleCreator,
             ),
-            IconButton(icon: const Icon(Icons.image_outlined), onPressed: _sendImage),
+            IconButton(icon: const Icon(Icons.attach_file), onPressed: _showAttachmentSheet),
             Expanded(
               child: TextField(
                 controller: _textController,
@@ -211,13 +367,85 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.send, color: AppColors.twilightViolet),
-              onPressed: _sendText,
+            // Mic button when the text field is empty, send button once typing starts.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _textController,
+              builder: (context, value, _) {
+                if (value.text.trim().isEmpty) {
+                  return IconButton(
+                    icon: const Icon(Icons.mic, color: AppColors.twilightViolet),
+                    tooltip: 'Record a voice note',
+                    onPressed: _startRecording,
+                  );
+                }
+                return IconButton(
+                  icon: const Icon(Icons.send, color: AppColors.twilightViolet),
+                  onPressed: _sendText,
+                );
+              },
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildRecordingBar() {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              tooltip: 'Cancel recording',
+              onPressed: _cancelRecording,
+            ),
+            const SizedBox(width: 4),
+            _PulsingDot(),
+            const SizedBox(width: 10),
+            Text(
+              _formatElapsed(_recordElapsed),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text('Recording voice note...', style: TextStyle(color: Colors.grey)),
+            ),
+            IconButton(
+              icon: const Icon(Icons.send, color: AppColors.twilightViolet),
+              tooltip: 'Send voice note',
+              onPressed: _stopRecordingAndSend,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small pulsing red dot shown while recording, mirroring WhatsApp's
+/// recording indicator.
+class _PulsingDot extends StatefulWidget {
+  @override
+  State<_PulsingDot> createState() => _PulsingDotState();
+}
+
+class _PulsingDotState extends State<_PulsingDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller =
+  AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween(begin: 0.3, end: 1.0).animate(_controller),
+      child: const CircleAvatar(radius: 5, backgroundColor: Colors.red),
     );
   }
 }

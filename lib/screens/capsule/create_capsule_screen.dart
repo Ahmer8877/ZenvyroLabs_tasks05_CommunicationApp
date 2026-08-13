@@ -67,7 +67,7 @@ class _CreateCapsuleScreenState extends State<CreateCapsuleScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('New time capsule')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,7 +95,7 @@ class _CreateCapsuleScreenState extends State<CreateCapsuleScreen> {
                   ? 'Pick unlock date & time'
                   : 'Unlocks: ${_unlockDate!.toLocal()}'.split('.').first),
             ),
-            const Spacer(),
+            const SizedBox(height: 32),
             GradientButton(label: 'Lock and send', onPressed: _createCapsule, isLoading: _sending),
           ],
         ),

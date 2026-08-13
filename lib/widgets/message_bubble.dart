@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../cores/models/message_model.dart';
 import '../utils/theme.dart';
+import 'voice_message_player.dart';
+import 'video_message_player.dart';
 
 class MessageBubble extends StatelessWidget {
   final MessageModel message;
@@ -14,11 +16,14 @@ class MessageBubble extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final locked = message.isCapsule && !message.canReveal();
 
+    final isImageOrVideo = message.type == MessageType.image || message.type == MessageType.video;
+    final showTightPadding = isImageOrVideo && !locked;
+
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
-        padding: const EdgeInsets.all(12),
+        padding: showTightPadding ? const EdgeInsets.all(4) : const EdgeInsets.all(12),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
         decoration: BoxDecoration(
           gradient: isMe ? AppGradients.sentBubble : null,
@@ -83,13 +88,95 @@ class MessageBubble extends StatelessWidget {
               ],
             ),
           ),
-        Text(message.text, style: TextStyle(color: textColor, fontSize: 14)),
-        const SizedBox(height: 4),
-        Text(
-          DateFormat('h:mm a').format(message.timestamp),
-          style: TextStyle(fontSize: 10, color: textColor.withOpacity(0.6)),
+        if (message.type == MessageType.voice)
+          VoiceMessagePlayer(audioUrl: message.mediaUrl, isMe: isMe)
+        else if (message.type == MessageType.image)
+          _buildImageContent(context)
+        else if (message.type == MessageType.video)
+            VideoMessageThumb(videoUrl: message.mediaUrl)
+          else
+            Text(message.text, style: TextStyle(color: textColor, fontSize: 14)),
+        Padding(
+          padding: (message.type == MessageType.image || message.type == MessageType.video)
+              ? const EdgeInsets.only(top: 4, left: 6, right: 6, bottom: 2)
+              : const EdgeInsets.only(top: 4),
+          child: Text(
+            DateFormat('h:mm a').format(message.timestamp),
+            style: TextStyle(
+              fontSize: 10,
+              color: (message.type == MessageType.image || message.type == MessageType.video)
+                  ? textColor.withOpacity(0.7)
+                  : textColor.withOpacity(0.6),
+            ),
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _buildImageContent(BuildContext context) {
+    if (message.mediaUrl.isEmpty) {
+      return Container(
+        width: 200,
+        height: 150,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.black12,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
+      );
+    }
+
+    return GestureDetector(
+      onTap: () => _openFullscreenImage(context),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(
+          message.mediaUrl,
+          width: 220,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return Container(
+              width: 220,
+              height: 220,
+              alignment: Alignment.center,
+              color: Colors.black12,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                value: progress.expectedTotalBytes != null
+                    ? progress.cumulativeBytesLoaded / progress.expectedTotalBytes!
+                    : null,
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) => Container(
+            width: 220,
+            height: 150,
+            alignment: Alignment.center,
+            color: Colors.black12,
+            child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openFullscreenImage(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(backgroundColor: Colors.black, iconTheme: const IconThemeData(color: Colors.white)),
+          body: Center(
+            child: InteractiveViewer(
+              child: Image.network(message.mediaUrl),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
