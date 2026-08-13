@@ -15,11 +15,12 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoggedIn => SupabaseService.isLoggedIn;
 
+  ///load current profile from Supabase
   Future<void> loadCurrentProfile() async {
     _currentUser = await _authService.getCurrentProfile();
     notifyListeners();
   }
-
+      ///sign up new user
   Future<bool> signUp({required String name, required String email, required String password}) async {
     _setLoading(true);
     try {
@@ -33,7 +34,7 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
     }
   }
-
+        ///login user
   Future<bool> login({required String email, required String password}) async {
     _setLoading(true);
     try {
@@ -47,13 +48,13 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
     }
   }
-
+      ///logout user
   Future<void> logout() async {
     await _authService.logout();
     _currentUser = null;
     notifyListeners();
   }
-
+      ///update user profile
   void _setLoading(bool value) {
     _isLoading = value;
     notifyListeners();

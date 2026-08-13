@@ -14,10 +14,12 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  ///controller and form key
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  ///handle login
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
@@ -32,9 +34,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ///auth provider
     final auth = context.watch<AuthProvider>();
 
+    ///main root of screen
     return Scaffold(
+      ///body of screen
       body: Container(
         decoration: const BoxDecoration(gradient: AppGradients.duskToDawn),
         child: SafeArea(
@@ -73,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
+    ///text field widget
   Widget _field(TextEditingController controller, String hint, IconData icon, {bool obscure = false}) {
     return Container(
       decoration: BoxDecoration(color: Colors.white.withOpacity(0.95), borderRadius: BorderRadius.circular(12)),

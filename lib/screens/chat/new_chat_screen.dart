@@ -18,6 +18,7 @@ class _NewChatScreenState extends State<NewChatScreen> {
   List<UserModel> _results = [];
   bool _loading = false;
 
+  ///search
   Future<void> _search(String query) async {
     if (query.trim().isEmpty) {
       setState(() => _results = []);
@@ -36,7 +37,7 @@ class _NewChatScreenState extends State<NewChatScreen> {
       _loading = false;
     });
   }
-
+    ///start chat
   Future<void> _startChat(UserModel user) async {
     setState(() => _loading = true);
     try {
@@ -58,7 +59,9 @@ class _NewChatScreenState extends State<NewChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ///main root of screen
     return Scaffold(
+      ///app bar
       appBar: AppBar(
         title: TextField(
           controller: _searchController,
@@ -67,6 +70,7 @@ class _NewChatScreenState extends State<NewChatScreen> {
           onChanged: _search,
         ),
       ),
+      ///body of screen
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(

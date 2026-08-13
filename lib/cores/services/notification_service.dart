@@ -8,6 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
+  /// Initialize local notifications.
   static Future<void> initialize() async {
     if (kIsWeb) return; // local notifications not supported on web
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');

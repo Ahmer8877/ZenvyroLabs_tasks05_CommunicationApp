@@ -14,6 +14,7 @@ class CreateCapsuleScreen extends StatefulWidget {
 }
 
 class _CreateCapsuleScreenState extends State<CreateCapsuleScreen> {
+  ///controllers
   final _titleController = TextEditingController();
   final _textController = TextEditingController();
   final _capsuleService = CapsuleService();
@@ -21,6 +22,7 @@ class _CreateCapsuleScreenState extends State<CreateCapsuleScreen> {
   DateTime? _unlockDate;
   bool _sending = false;
 
+  ///pick date and time
   Future<void> _pickDateTime() async {
     final date = await showDatePicker(
       context: context,
@@ -36,7 +38,7 @@ class _CreateCapsuleScreenState extends State<CreateCapsuleScreen> {
       _unlockDate = DateTime(date.year, date.month, date.day, time.hour, time.minute);
     });
   }
-
+      ///create capsule
   Future<void> _createCapsule() async {
     if (_textController.text.trim().isEmpty || _unlockDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -65,8 +67,12 @@ class _CreateCapsuleScreenState extends State<CreateCapsuleScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+    ///main root of screen
     return Scaffold(
+      ///app bar
       appBar: AppBar(title: const Text('New time capsule')),
+      ///body of screen
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(

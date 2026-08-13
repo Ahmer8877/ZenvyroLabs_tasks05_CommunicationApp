@@ -17,7 +17,7 @@ class StorageService {
 
     return _client.storage.from(StorageBuckets.chatMedia).getPublicUrl(fileName);
   }
-
+    ///upload avatar
   Future<String> uploadAvatar(File file, String userId) async {
     final ext = file.path.split('.').last;
     final fileName = '$userId/avatar.$ext';

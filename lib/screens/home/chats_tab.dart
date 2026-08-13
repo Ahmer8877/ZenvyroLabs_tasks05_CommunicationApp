@@ -27,16 +27,20 @@ class _ChatsTabState extends State<ChatsTab> {
 
   @override
   Widget build(BuildContext context) {
+    ///chat and auth provider
     final chatProvider = context.watch<ChatProvider>();
     final myId = context.read<AuthProvider>().currentUser?.id ?? '';
 
+    ///main root of screen
     return Scaffold(
+      ///app bar
       appBar: AppBar(title: const Text('Chronicle')),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.emberAmber,
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NewChatScreen())),
         child: const Icon(Icons.chat, color: Colors.white),
       ),
+      ///body of screen
       body: chatProvider.chats.isEmpty
           ? const Center(child: Text('No chats yet. Tap + to start one.'))
           : ListView.builder(

@@ -11,7 +11,7 @@ class MessageModel {
   final DateTime timestamp;
   final List<String> readBy;
 
-  // --- Time Capsule specific fields (unique feature) ---
+  ///Time Capsule specific fields (unique feature)
   final bool isCapsule;
   final DateTime? unlockTime; // message hidden until this time
   final String capsuleTitle; // e.g. "Happy Birthday 2027!"

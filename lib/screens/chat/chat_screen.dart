@@ -35,7 +35,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   UserModel? _otherUser;
 
-  // --- Voice note recording state ---
+  //  Voice note recording state
   final _audioRecorder = AudioRecorder();
   bool _isRecording = false;
   Duration _recordElapsed = Duration.zero;
@@ -46,7 +46,7 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     _loadOtherUser();
   }
-
+      ///load other user
   Future<void> _loadOtherUser() async {
     if (widget.otherUserId.isEmpty) return;
     try {
@@ -60,7 +60,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // Profile could not be loaded (e.g. deleted user) - AppBar falls back to a default title.
     }
   }
-
+      ///send text
   Future<void> _sendText() async {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
@@ -77,7 +77,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _textController.clear();
     await context.read<ChatProvider>().sendMessage(message);
   }
-
+    ///send image
   Future<void> _sendImage() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (picked == null) return;
@@ -100,7 +100,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (mounted) setState(() => _sending = false);
     }
   }
-
+    ///send video
   Future<void> _sendVideo() async {
     final picked = await ImagePicker().pickVideo(source: ImageSource.gallery);
     if (picked == null) return;
@@ -178,7 +178,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // --- Voice note recording ---
+  //Voice note recording
 
   Future<void> _startRecording() async {
     final hasPermission = await _audioRecorder.hasPermission();

@@ -52,8 +52,11 @@ class _CapsulesTabState extends State<CapsulesTab> {
 
   @override
   Widget build(BuildContext context) {
+    ///main root of screen
     return Scaffold(
+      ///app bar
       appBar: AppBar(title: const Text('Time capsules')),
+      ///body of screen
       body: Stack(
         children: [
           StreamBuilder<List<MessageModel>>(

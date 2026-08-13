@@ -26,7 +26,7 @@ class AuthService {
 
     return profile;
   }
-
+      ///login
   Future<UserModel> login({required String email, required String password}) async {
     final response = await _client.auth.signInWithPassword(email: email, password: password);
     final user = response.user;
@@ -41,7 +41,7 @@ class AuthService {
     final data = await _client.from(SupabaseTables.profiles).select().eq('id', user.id).single();
     return UserModel.fromMap(data);
   }
-
+      ///logout
   Future<void> logout() async {
     final uid = SupabaseService.currentUserId;
     if (uid != null) {
@@ -52,11 +52,11 @@ class AuthService {
     }
     await _client.auth.signOut();
   }
-
+      ///reset passw
   Future<void> resetPassword(String email) async {
     await _client.auth.resetPasswordForEmail(email);
   }
-
+      ///current profile
   Future<UserModel?> getCurrentProfile() async {
     final uid = SupabaseService.currentUserId;
     if (uid == null) return null;

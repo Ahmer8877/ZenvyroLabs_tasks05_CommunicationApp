@@ -16,6 +16,7 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
+  ///controllers and storage service
   late TextEditingController _nameController;
   late TextEditingController _bioController;
   final _storageService = StorageService();
@@ -28,7 +29,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _nameController = TextEditingController(text: user?.name ?? '');
     _bioController = TextEditingController(text: user?.bio ?? '');
   }
-
+    ///change avatar
   Future<void> _changeAvatar() async {
     final user = context.read<AuthProvider>().currentUser;
     if (user == null) return;
@@ -39,7 +40,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     await SupabaseService.client.from(SupabaseTables.profiles).update({'photo_url': url}).eq('id', user.id);
     if (mounted) await context.read<AuthProvider>().loadCurrentProfile();
   }
-
+    ///save
   Future<void> _save() async {
     final user = context.read<AuthProvider>().currentUser;
     if (user == null) return;
@@ -58,10 +59,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ///auth provider
     final user = context.watch<AuthProvider>().currentUser;
 
+    ///main root of screen
     return Scaffold(
+      ///app bar
       appBar: AppBar(title: const Text('Edit profile')),
+      ///body of screen
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(

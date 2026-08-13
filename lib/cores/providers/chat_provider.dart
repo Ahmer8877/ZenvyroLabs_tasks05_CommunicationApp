@@ -9,6 +9,7 @@ class ChatProvider extends ChangeNotifier {
   List<ChatModel> _chats = [];
   List<ChatModel> get chats => _chats;
 
+  ///listen to chats
   void listenToChats() {
     _chatService.streamMyChats().listen((chats) {
       _chats = chats;

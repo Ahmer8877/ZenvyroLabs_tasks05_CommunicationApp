@@ -79,7 +79,7 @@ class ChatService {
         .order('timestamp', ascending: true)
         .map((rows) => rows.map((r) => MessageModel.fromMap(r)).toList());
   }
-
+    ///send message
   Future<void> sendMessage(MessageModel message) async {
     await _client.from(SupabaseTables.messages).insert(message.toMap());
 
@@ -90,7 +90,7 @@ class ChatService {
       'last_message_sender_id': message.senderId,
     }).eq('id', message.chatId);
   }
-
+    ///mark as read
   Future<void> markAsRead(String messageId, String userId) async {
     final data = await _client
         .from(SupabaseTables.messages)
