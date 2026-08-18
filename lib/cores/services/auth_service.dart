@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../utils/constants.dart';
 import 'supabase_service.dart';
@@ -20,6 +22,8 @@ class AuthService {
       throw Exception('Sign up failed. Please try again.');
     }
 
+    await OneSignal.login(user.id);
+
     final profile = UserModel(id: user.id, name: name, email: email);
 
     await _client.from(SupabaseTables.profiles).insert(profile.toMap());
@@ -33,7 +37,12 @@ class AuthService {
     if (user == null) {
       throw Exception('Login failed. Check your email and password.');
     }
-
+    if (response.user != null) {
+      // Link OneSignal device with Supabase user
+      if (!kIsWeb) {
+        await OneSignal.login(response.user!.id);
+      }
+    }
     await _client
         .from(SupabaseTables.profiles)
         .update({'status': 'online'}).eq('id', user.id);
@@ -51,6 +60,9 @@ class AuthService {
       }).eq('id', uid);
     }
     await _client.auth.signOut();
+    if (!kIsWeb) {
+      await OneSignal.logout();
+    }
   }
       ///reset passw
   Future<void> resetPassword(String email) async {

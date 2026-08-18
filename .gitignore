@@ -44,3 +44,8 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 .env
+/supabase/.temp
+/supabase/functions
+/supabase/add_onesignal_column.sql
+/supabase/fix_rls_recursion.sql
+/supabase/schema.sql

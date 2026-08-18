@@ -4,8 +4,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// MANUAL STEP: replace these with your own project's values from
 /// Supabase Dashboard -> Project Settings -> API.
 class SupabaseConfig {
-  static final String url = dotenv.env['SUPABASE_URL']??'';
-  static final String anonKey = dotenv.env['SUPABASE_ANOAN_KEY']??'';
+  static final String url = dotenv.env['SUPABASE_URL']!;
+  static final String anonKey = dotenv.env['SUPABASE_ANOAN_KEY']!;
 }
 
 class SupabaseTables {

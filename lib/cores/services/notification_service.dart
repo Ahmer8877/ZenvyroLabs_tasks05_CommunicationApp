@@ -8,13 +8,27 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
-  /// Initialize local notifications.
   static Future<void> initialize() async {
     if (kIsWeb) return; // local notifications not supported on web
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings();
     const settings = InitializationSettings(android: androidSettings, iOS: iosSettings);
     await _plugin.initialize(settings: settings);
+    await requestPermissions();
+  }
+
+  /// Android 13+ (API 33+) requires explicit runtime permission before any
+  /// notification will actually appear - without this call, showXxx() runs
+  /// with no error but nothing shows on the device.
+  static Future<void> requestPermissions() async {
+    if (kIsWeb) return;
+    final androidImpl = _plugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await androidImpl?.requestNotificationsPermission();
+
+    final iosImpl = _plugin
+        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
   }
 
   static Future<void> showCapsuleUnlockedNotification({
