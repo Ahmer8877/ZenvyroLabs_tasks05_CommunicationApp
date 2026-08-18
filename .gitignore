@@ -49,3 +49,4 @@ app.*.map.json
 /supabase/add_onesignal_column.sql
 /supabase/fix_rls_recursion.sql
 /supabase/schema.sql
+/android/app/google-services.json
