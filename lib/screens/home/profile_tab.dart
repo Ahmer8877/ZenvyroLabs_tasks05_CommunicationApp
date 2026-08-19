@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../cores/providers/auth_provider.dart';
 import '../../cores/providers/theme_provider.dart';
 import '../../utils/theme.dart';
-import '../auth/login_screen.dart';
+import '../auth/email_entry_screen.dart';
 import '../profile/edit_profile_screen.dart';
 
 class ProfileTab extends StatelessWidget {
@@ -11,16 +11,12 @@ class ProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    ///auth and theme provider
     final auth = context.watch<AuthProvider>();
     final themeProvider = context.watch<ThemeProvider>();
     final user = auth.currentUser;
 
-    ///main root of screen
     return Scaffold(
-      ///app bar
       appBar: AppBar(title: const Text('Profile')),
-      ///body of screen
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -72,7 +68,7 @@ class ProfileTab extends StatelessWidget {
               await auth.logout();
               if (context.mounted) {
                 Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  MaterialPageRoute(builder: (_) => const EmailEntryScreen()),
                       (route) => false,
                 );
               }

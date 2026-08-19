@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../../cores/services/supabase_service.dart';
 import '../../utils/theme.dart';
-import '../auth/login_screen.dart';
+import '../auth/email_entry_screen.dart';
 import '../home/home_screen.dart';
+
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -19,15 +21,13 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _redirect() {
-    final next = SupabaseService.isLoggedIn ? const HomeScreen() : const LoginScreen();
+    final next = SupabaseService.isLoggedIn ? const HomeScreen() : const EmailEntryScreen();
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => next));
   }
 
   @override
   Widget build(BuildContext context) {
-    ///main root of screen
     return Scaffold(
-      ///body of screen
       body: Container(
         decoration: const BoxDecoration(gradient: AppGradients.duskToDawn),
         child: const Center(

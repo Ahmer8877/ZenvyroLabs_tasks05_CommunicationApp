@@ -50,3 +50,5 @@ app.*.map.json
 /supabase/fix_rls_recursion.sql
 /supabase/schema.sql
 /android/app/google-services.json
+/supabase/otp_table.sql
+/supabase/webhook_trigger.sql

@@ -60,14 +60,14 @@ class ChatService {
         .order('last_message_time', ascending: false)
         .map((rows) => rows.map((r) => ChatModel.fromMap(r)).toList())
         .asyncMap((chats) async {
-          // Filter to chats where current user is a participant
-          final participantRows = await _client
-              .from(SupabaseTables.chatParticipants)
-              .select('chat_id')
-              .eq('user_id', myId);
-          final myChatIds = (participantRows as List).map((e) => e['chat_id'].toString()).toSet();
-          return chats.where((c) => myChatIds.contains(c.id)).toList();
-        });
+      // Filter to chats where current user is a participant
+      final participantRows = await _client
+          .from(SupabaseTables.chatParticipants)
+          .select('chat_id')
+          .eq('user_id', myId);
+      final myChatIds = (participantRows as List).map((e) => e['chat_id'].toString()).toSet();
+      return chats.where((c) => myChatIds.contains(c.id)).toList();
+    });
   }
 
   /// Realtime stream of messages for a given chat, oldest first.
@@ -79,7 +79,7 @@ class ChatService {
         .order('timestamp', ascending: true)
         .map((rows) => rows.map((r) => MessageModel.fromMap(r)).toList());
   }
-    ///send message
+
   Future<void> sendMessage(MessageModel message) async {
     await _client.from(SupabaseTables.messages).insert(message.toMap());
 
@@ -90,7 +90,7 @@ class ChatService {
       'last_message_sender_id': message.senderId,
     }).eq('id', message.chatId);
   }
-    ///mark as read
+
   Future<void> markAsRead(String messageId, String userId) async {
     final data = await _client
         .from(SupabaseTables.messages)
@@ -102,5 +102,32 @@ class ChatService {
       readBy.add(userId);
       await _client.from(SupabaseTables.messages).update({'read_by': readBy}).eq('id', messageId);
     }
+  }
+
+  /// Hides this message only for [userId] - other participants still see
+  /// it normally. Adds their id to the message's deleted_for array.
+  Future<void> deleteForMe(String messageId, String userId) async {
+    final data = await _client
+        .from(SupabaseTables.messages)
+        .select('deleted_for')
+        .eq('id', messageId)
+        .single();
+    final deletedFor = List<String>.from(data['deleted_for'] ?? []);
+    if (!deletedFor.contains(userId)) {
+      deletedFor.add(userId);
+      await _client.from(SupabaseTables.messages).update({'deleted_for': deletedFor}).eq('id', messageId);
+    }
+  }
+
+  /// Clears the message content for everyone in the chat - all
+  /// participants will see a "This message was deleted" placeholder.
+  /// Only the original sender should be allowed to do this (enforced by
+  /// only showing the option to them in the UI).
+  Future<void> deleteForEveryone(String messageId) async {
+    await _client.from(SupabaseTables.messages).update({
+      'is_deleted': true,
+      'text': '',
+      'media_url': '',
+    }).eq('id', messageId);
   }
 }

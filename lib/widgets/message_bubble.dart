@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../cores/models/message_model.dart';
+import '../cores/services/chat_service.dart';
+import '../cores/services/supabase_service.dart';
 import '../utils/theme.dart';
 import 'voice_message_player.dart';
 import 'video_message_player.dart';
@@ -11,34 +13,97 @@ class MessageBubble extends StatelessWidget {
 
   const MessageBubble({super.key, required this.message, required this.isMe});
 
+  void _showDeleteMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return SafeArea(
+          child: Container(
+            margin: const EdgeInsets.all(12),
+            child: Material(
+              color: isDark ? AppColors.darkSurface : Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: const Text('Delete for me'),
+                    onTap: () async {
+                      Navigator.pop(sheetContext);
+                      final userId = SupabaseService.currentUserId;
+                      if (userId != null) {
+                        await ChatService().deleteForMe(message.id, userId);
+                      }
+                    },
+                  ),
+                  if (isMe)
+                    ListTile(
+                      leading: const Icon(Icons.delete_forever, color: Colors.red),
+                      title: const Text('Delete for everyone', style: TextStyle(color: Colors.red)),
+                      onTap: () async {
+                        Navigator.pop(sheetContext);
+                        await ChatService().deleteForEveryone(message.id);
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final locked = message.isCapsule && !message.canReveal();
 
     final isImageOrVideo = message.type == MessageType.image || message.type == MessageType.video;
-    final showTightPadding = isImageOrVideo && !locked;
+    final showTightPadding = isImageOrVideo && !locked && !message.isDeleted;
 
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
-        padding: showTightPadding ? const EdgeInsets.all(4) : const EdgeInsets.all(12),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
-        decoration: BoxDecoration(
-          gradient: isMe ? AppGradients.sentBubble : null,
-          color: isMe
-              ? null
-              : (isDark ? AppColors.receivedBubbleDark : AppColors.receivedBubbleLight),
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(14),
-            topRight: const Radius.circular(14),
-            bottomLeft: Radius.circular(isMe ? 14 : 4),
-            bottomRight: Radius.circular(isMe ? 4 : 14),
+    return GestureDetector(
+      onLongPress: message.isDeleted ? null : () => _showDeleteMenu(context),
+      child: Align(
+        alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+          padding: showTightPadding ? const EdgeInsets.all(4) : const EdgeInsets.all(12),
+          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
+          decoration: BoxDecoration(
+            gradient: (isMe && !message.isDeleted) ? AppGradients.sentBubble : null,
+            color: message.isDeleted
+                ? (isDark ? AppColors.darkSurface : Colors.grey.shade200)
+                : (isMe ? null : (isDark ? AppColors.receivedBubbleDark : AppColors.receivedBubbleLight)),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(14),
+              topRight: const Radius.circular(14),
+              bottomLeft: Radius.circular(isMe ? 14 : 4),
+              bottomRight: Radius.circular(isMe ? 4 : 14),
+            ),
           ),
+          child: message.isDeleted
+              ? _buildDeletedContent(context)
+              : (locked ? _buildLockedContent(context) : _buildNormalContent(context)),
         ),
-        child: locked ? _buildLockedContent(context) : _buildNormalContent(context),
       ),
+    );
+  }
+
+  Widget _buildDeletedContent(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.block, size: 15, color: color),
+        const SizedBox(width: 6),
+        Text('This message was deleted', style: TextStyle(color: color, fontStyle: FontStyle.italic, fontSize: 13)),
+      ],
     );
   }
 

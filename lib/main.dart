@@ -8,31 +8,22 @@ import 'cores/providers/chat_provider.dart';
 import 'cores/providers/theme_provider.dart';
 import 'cores/services/notification_service.dart';
 import 'cores/services/supabase_service.dart';
+import 'utils/constants.dart';
 import 'utils/theme.dart';
 import 'screens/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  /// Load .env file
   await dotenv.load(fileName: ".env");
-
-  /// Supabase initialization
   await SupabaseService.initialize();
-
-  /// Local notification initialization
   await NotificationService.initialize();
 
-  // OneSignal only works on supported native platforms.
-  // Skip it when running Flutter Web.
   if (!kIsWeb) {
     OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
-
-    OneSignal.initialize(
-      dotenv.env["ONE_SIGNAL_APP_ID"]!,
-    );
-
+    OneSignal.initialize(dotenv.env["ONE_SIGNAL_APP_ID"]!);
     await OneSignal.Notifications.requestPermission(true);
+    await savePlayerIdToProfile();
   }
 
   runApp(const ChronicleApp());
@@ -45,15 +36,9 @@ class ChronicleApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider()..loadCurrentProfile(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ChatProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ThemeProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => AuthProvider()..loadCurrentProfile()),
+        ChangeNotifierProvider(create: (_) => ChatProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) {
@@ -69,4 +54,21 @@ class ChronicleApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Saves this device's OneSignal subscription id to the logged-in user's
+/// profile row, so the backend Edge Function knows where to push
+/// notifications for them. Safe to call multiple times.
+Future<void> savePlayerIdToProfile() async {
+  if (kIsWeb) return;
+  try {
+    final playerId = OneSignal.User.pushSubscription.id;
+    final userId = SupabaseService.currentUserId;
+    if (playerId != null && userId != null) {
+      await SupabaseService.client
+          .from(SupabaseTables.profiles)
+          .update({'onesignal_player_id': playerId}).eq('id', userId);
+    }
+  }
+  catch (_) {}
 }

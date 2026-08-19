@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
-import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import '../../utils/constants.dart';
 import 'supabase_service.dart';
 import '../models/user_model.dart';
@@ -10,47 +11,85 @@ class AuthService {
 
   Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
 
-  /// Sign up a new user and create their profile row.
-  Future<UserModel> signUp({
-    required String name,
-    required String email,
-    required String password,
-  }) async {
-    final response = await _client.auth.signUp(email: email, password: password);
-    final user = response.user;
-    if (user == null) {
-      throw Exception('Sign up failed. Please try again.');
-    }
-
-    await OneSignal.login(user.id);
-
-    final profile = UserModel(id: user.id, name: name, email: email);
-
-    await _client.from(SupabaseTables.profiles).insert(profile.toMap());
-
-    return profile;
+  /// Edge Functions normally return a Map (parsed JSON), but if the
+  /// function's Content-Type header is ever missing, the client SDK falls
+  /// back to returning the raw response as a String - this normalizes
+  /// either case so the rest of the code never has to worry about it.
+  Map<String, dynamic> _asMap(dynamic data) {
+    if (data is Map<String, dynamic>) return data;
+    if (data is String) return jsonDecode(data) as Map<String, dynamic>;
+    throw Exception('Unexpected response format: $data');
   }
-      ///login
-  Future<UserModel> login({required String email, required String password}) async {
-    final response = await _client.auth.signInWithPassword(email: email, password: password);
-    final user = response.user;
-    if (user == null) {
-      throw Exception('Login failed. Check your email and password.');
+
+  /// Step 1: request a 6-digit code be emailed to [email] via the
+  /// send-otp Edge Function (which itself uses EmailJS to deliver it).
+  Future<void> sendOtp(String email) async {
+    final response = await _client.functions.invoke(
+      'send-otp',
+      body: {'email': email},
+    );
+    if (response.status != 200) {
+      final map = _asMap(response.data);
+      throw Exception(map['error'] ?? 'Failed to send code');
     }
-    if (response.user != null) {
-      // Link OneSignal device with Supabase user
-      if (!kIsWeb) {
-        await OneSignal.login(response.user!.id);
+  }
+
+  /// Step 2: verify the code the user typed in. Returns true if this was
+  /// a brand-new account (so the caller can prompt for a display name).
+  Future<bool> verifyOtpAndSignIn(String email, String otp) async {
+    final response = await _client.functions.invoke(
+      'verify-otp',
+      body: {'email': email, 'otp': otp},
+    );
+
+    final data = _asMap(response.data);
+
+    if (response.status != 200) {
+      throw Exception(data['error'] ?? 'Invalid or expired code');
+    }
+
+    final tokenHash = data['tokenHash'] as String;
+    final isNewUser = data['isNewUser'] as bool;
+
+    // Exchange the server-issued token for a real Supabase session.
+    await _client.auth.verifyOTP(
+      email: email,
+      tokenHash: tokenHash,
+      type: OtpType.magiclink,
+    );
+
+    if (isNewUser) {
+      final uid = SupabaseService.currentUserId!;
+      final profile = UserModel(id: uid, name: email.split('@').first, email: email);
+      await _client.from(SupabaseTables.profiles).insert(profile.toMap());
+    } else {
+      final uid = SupabaseService.currentUserId;
+      if (uid != null) {
+        await _client.from(SupabaseTables.profiles).update({'status': 'online'}).eq('id', uid);
       }
     }
-    await _client
-        .from(SupabaseTables.profiles)
-        .update({'status': 'online'}).eq('id', user.id);
 
-    final data = await _client.from(SupabaseTables.profiles).select().eq('id', user.id).single();
-    return UserModel.fromMap(data);
+    // Link this device's OneSignal subscription to the Supabase user id
+    // (External ID), so backend push notifications can target them.
+    // OneSignal has no web implementation, so this is skipped on web.
+    if (!kIsWeb) {
+      final uid = SupabaseService.currentUserId;
+      if (uid != null) {
+        await OneSignal.login(uid);
+      }
+    }
+
+    return isNewUser;
   }
-      ///logout
+
+  /// Used right after signup (isNewUser == true) to save the name the
+  /// user picks on the "complete your profile" screen.
+  Future<void> updateDisplayName(String name) async {
+    final uid = SupabaseService.currentUserId;
+    if (uid == null) return;
+    await _client.from(SupabaseTables.profiles).update({'name': name}).eq('id', uid);
+  }
+
   Future<void> logout() async {
     final uid = SupabaseService.currentUserId;
     if (uid != null) {
@@ -64,11 +103,7 @@ class AuthService {
       await OneSignal.logout();
     }
   }
-      ///reset passw
-  Future<void> resetPassword(String email) async {
-    await _client.auth.resetPasswordForEmail(email);
-  }
-      ///current profile
+
   Future<UserModel?> getCurrentProfile() async {
     final uid = SupabaseService.currentUserId;
     if (uid == null) return null;
