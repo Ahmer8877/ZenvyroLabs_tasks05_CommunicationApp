@@ -6,8 +6,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// MANUAL STEP: create a free OneSignal account, create an app, and put
 /// your OneSignal App ID in main.dart's OneSignal.initialize() call.
 class NotificationService {
+  /// Singleton instance
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
+  /// Initialize the local notification plugin.
   static Future<void> initialize() async {
     if (kIsWeb) return; // local notifications not supported on web
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -30,7 +32,7 @@ class NotificationService {
         .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
     await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
   }
-
+      ///show capsule unlocked notification
   static Future<void> showCapsuleUnlockedNotification({
     required String title,
     required String body,
@@ -46,7 +48,7 @@ class NotificationService {
     const details = NotificationDetails(android: androidDetails);
     await _plugin.show(id: 0, title: title, body: body, notificationDetails: details);
   }
-
+    ///show new message notification
   static Future<void> showNewMessageNotification({
     required String senderName,
     required String message,

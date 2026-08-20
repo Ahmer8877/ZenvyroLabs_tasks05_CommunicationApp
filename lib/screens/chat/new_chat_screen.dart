@@ -14,6 +14,7 @@ class NewChatScreen extends StatefulWidget {
 }
 
 class _NewChatScreenState extends State<NewChatScreen> {
+  ///controllers and variables and list
   final _searchController = TextEditingController();
   List<UserModel> _results = [];
   bool _loading = false;

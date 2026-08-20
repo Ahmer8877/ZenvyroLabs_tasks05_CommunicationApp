@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../utils/constants.dart';
@@ -41,7 +42,9 @@ class SupabaseService {
 
       return client.auth.currentSession != null;
     } catch (e) {
-      print('Supabase session refresh failed: $e');
+      if(kDebugMode){
+        print('Supabase session refresh failed: $e');
+      }
       return false;
     }
   }

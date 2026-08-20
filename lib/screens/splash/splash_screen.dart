@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../cores/services/supabase_service.dart';
 import '../../utils/theme.dart';
 import '../auth/email_entry_screen.dart';

@@ -1,7 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Supabase project credentials.
-/// MANUAL STEP: replace these with your own project's values from
 /// Supabase Dashboard -> Project Settings -> API.
 class SupabaseConfig {
   static final String url = dotenv.env['SUPABASE_URL']!;

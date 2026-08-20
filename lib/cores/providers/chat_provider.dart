@@ -43,6 +43,8 @@ class ChatProvider extends ChangeNotifier {
       },
     );
   }
+
+  ///check for new messages
   Future<void> _checkForNewMessages(List<ChatModel> chats) async {
     final myId = SupabaseService.currentUserId;
 
@@ -78,7 +80,7 @@ class ChatProvider extends ChangeNotifier {
 
     _isFirstEmission = false;
   }
-
+      ///fetch sender name
   Future<String> _fetchSenderName(String senderId) async {
     try {
       final data = await SupabaseService.client
@@ -91,15 +93,15 @@ class ChatProvider extends ChangeNotifier {
       return 'New message';
     }
   }
-
+      ///get messages
   Stream<List<MessageModel>> messagesStream(String chatId) {
     return _chatService.streamMessages(chatId);
   }
-
+    ///open chat
   Future<String> openChatWith(String otherUserId) {
     return _chatService.getOrCreateOneToOneChat(otherUserId);
   }
-
+    ///send message
   Future<void> sendMessage(MessageModel message) {
     return _chatService.sendMessage(message);
   }

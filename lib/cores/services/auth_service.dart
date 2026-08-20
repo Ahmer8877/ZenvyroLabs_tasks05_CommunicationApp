@@ -53,7 +53,6 @@ class AuthService {
 
     // Exchange the server-issued token for a real Supabase session.
     await _client.auth.verifyOTP(
-      email: email,
       tokenHash: tokenHash,
       type: OtpType.magiclink,
     );
@@ -89,7 +88,7 @@ class AuthService {
     if (uid == null) return;
     await _client.from(SupabaseTables.profiles).update({'name': name}).eq('id', uid);
   }
-
+    ///logout service
   Future<void> logout() async {
     final uid = SupabaseService.currentUserId;
     if (uid != null) {
@@ -103,7 +102,7 @@ class AuthService {
       await OneSignal.logout();
     }
   }
-
+    ///get current profile service
   Future<UserModel?> getCurrentProfile() async {
     final uid = SupabaseService.currentUserId;
     if (uid == null) return null;

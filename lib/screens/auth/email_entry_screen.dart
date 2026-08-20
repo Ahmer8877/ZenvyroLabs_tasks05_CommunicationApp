@@ -13,9 +13,11 @@ class EmailEntryScreen extends StatefulWidget {
 }
 
 class _EmailEntryScreenState extends State<EmailEntryScreen> {
+  ///controller and form key
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  ///handle send code
   Future<void> _handleSendCode() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
@@ -31,9 +33,12 @@ class _EmailEntryScreenState extends State<EmailEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ///auth provider
     final auth = context.watch<AuthProvider>();
 
+    ///main root of screen
     return Scaffold(
+      ///body of screen
       body: Container(
         decoration: const BoxDecoration(gradient: AppGradients.duskToDawn),
         child: SafeArea(

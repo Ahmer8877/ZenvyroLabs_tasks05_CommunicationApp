@@ -15,8 +15,10 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
+  ///controller
   final _otpController = TextEditingController();
 
+  ///handle verify
   Future<void> _handleVerify() async {
     final code = _otpController.text.trim();
     if (code.length != 6) {
@@ -42,7 +44,7 @@ class _OtpScreenState extends State<OtpScreen> {
       );
     }
   }
-
+    ///resend code
   Future<void> _resendCode() async {
     final auth = context.read<AuthProvider>();
     final success = await auth.sendOtp(widget.email);
@@ -54,9 +56,12 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ///auth provider
     final auth = context.watch<AuthProvider>();
 
+    ///main root of screen
     return Scaffold(
+      ///body of screen
       body: Container(
         decoration: const BoxDecoration(gradient: AppGradients.duskToDawn),
         child: SafeArea(

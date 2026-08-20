@@ -6,6 +6,7 @@ import '../cores/services/supabase_service.dart';
 import '../utils/theme.dart';
 import 'voice_message_player.dart';
 import 'video_message_player.dart';
+import 'file_message_card.dart';
 
 class MessageBubble extends StatelessWidget {
   final MessageModel message;
@@ -159,8 +160,10 @@ class MessageBubble extends StatelessWidget {
           _buildImageContent(context)
         else if (message.type == MessageType.video)
             VideoMessageThumb(videoUrl: message.mediaUrl)
-          else
-            Text(message.text, style: TextStyle(color: textColor, fontSize: 14)),
+          else if (message.type == MessageType.file)
+              FileMessageCard(fileName: message.text, fileUrl: message.mediaUrl, isMe: isMe)
+            else
+              Text(message.text, style: TextStyle(color: textColor, fontSize: 14)),
         Padding(
           padding: (message.type == MessageType.image || message.type == MessageType.video)
               ? const EdgeInsets.only(top: 4, left: 6, right: 6, bottom: 2)

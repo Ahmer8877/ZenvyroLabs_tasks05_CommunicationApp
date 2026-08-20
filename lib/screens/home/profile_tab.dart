@@ -11,12 +11,16 @@ class ProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ///auth and theme provider
     final auth = context.watch<AuthProvider>();
     final themeProvider = context.watch<ThemeProvider>();
     final user = auth.currentUser;
 
+    ///main root of screen
     return Scaffold(
+      ///app bar
       appBar: AppBar(title: const Text('Profile')),
+      ///body of screen
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

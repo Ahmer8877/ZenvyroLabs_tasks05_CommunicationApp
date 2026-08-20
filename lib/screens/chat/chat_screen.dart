@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
@@ -28,6 +29,7 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+  ///controllers and services and variable
   final _textController = TextEditingController();
   final _storageService = StorageService();
   final _uuid = const Uuid();
@@ -35,7 +37,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   UserModel? _otherUser;
 
-  // --- Voice note recording state ---
+  ///Voice note recording state
   final _audioRecorder = AudioRecorder();
   bool _isRecording = false;
   Duration _recordElapsed = Duration.zero;
@@ -46,7 +48,7 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     _loadOtherUser();
   }
-
+      ///load other user
   Future<void> _loadOtherUser() async {
     if (widget.otherUserId.isEmpty) return;
     try {
@@ -60,7 +62,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // Profile could not be loaded (e.g. deleted user) - AppBar falls back to a default title.
     }
   }
-
+    ///send text
   Future<void> _sendText() async {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
@@ -77,7 +79,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _textController.clear();
     await context.read<ChatProvider>().sendMessage(message);
   }
-
+    ///send image
   Future<void> _sendImage() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (picked == null) return;
@@ -100,7 +102,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (mounted) setState(() => _sending = false);
     }
   }
-
+    ///send video
   Future<void> _sendVideo() async {
     final picked = await ImagePicker().pickVideo(source: ImageSource.gallery);
     if (picked == null) return;
@@ -124,6 +126,31 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  Future<void> _sendFile() async {
+    final picked = await openFile(); // file_selector - lets the user pick any file type
+    if (picked == null) return;
+    final user = context.read<AuthProvider>().currentUser;
+    if (user == null) return;
+
+    setState(() => _sending = true);
+    try {
+      final url = await _storageService.uploadChatMedia(File(picked.path), widget.chatId);
+      final message = MessageModel(
+        id: _uuid.v4(),
+        chatId: widget.chatId,
+        senderId: user.id,
+        senderName: user.name,
+        type: MessageType.file,
+        text: picked.name, // the filename is stored in `text` for file-type messages
+        mediaUrl: url,
+      );
+      await context.read<ChatProvider>().sendMessage(message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  ///show attachment sheet
   void _showAttachmentSheet() {
     showModalBottomSheet(
       context: context,
@@ -162,6 +189,17 @@ class _ChatScreenState extends State<ChatScreen> {
                       _sendVideo();
                     },
                   ),
+                  ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: AppColors.emberAmber,
+                      child: Icon(Icons.insert_drive_file, color: Colors.white),
+                    ),
+                    title: const Text('Document'),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _sendFile();
+                    },
+                  ),
                 ],
               ),
             ),
@@ -170,7 +208,7 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
     );
   }
-
+    ///open capsule creator
   void _openCapsuleCreator() {
     Navigator.push(
       context,
@@ -178,8 +216,8 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // --- Voice note recording ---
-
+  ///Voice note recording
+  ///
   Future<void> _startRecording() async {
     final hasPermission = await _audioRecorder.hasPermission();
     if (!hasPermission) {
@@ -203,7 +241,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (mounted) setState(() => _recordElapsed += const Duration(seconds: 1));
     });
   }
-
+    ///Voice note recording(cancel)
   Future<void> _cancelRecording() async {
     _recordTimer?.cancel();
     final path = await _audioRecorder.stop();
@@ -213,7 +251,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     if (mounted) setState(() => _isRecording = false);
   }
-
+    ///stop and send voice note
   Future<void> _stopRecordingAndSend() async {
     _recordTimer?.cancel();
     final path = await _audioRecorder.stop();
@@ -274,9 +312,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ///auth provider
     final myId = context.read<AuthProvider>().currentUser?.id ?? '';
 
+    ///main root of screen
     return Scaffold(
+      ///app bar
       appBar: AppBar(
         titleSpacing: 0,
         title: Row(
@@ -316,6 +357,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
       ),
+      ///body of screen
       body: Column(
         children: [
           Expanded(

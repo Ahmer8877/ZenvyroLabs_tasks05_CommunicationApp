@@ -16,6 +16,7 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoggedIn => SupabaseService.isLoggedIn;
 
+  ///load current profile
   Future<void> loadCurrentProfile() async {
     _currentUser = await _authService.getCurrentProfile();
     notifyListeners();
@@ -53,12 +54,12 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
     }
   }
-
+      ///complete profile
   Future<void> completeProfile(String name) async {
     await _authService.updateDisplayName(name);
     await loadCurrentProfile();
   }
-
+    ///logout user
   Future<void> logout() async {
     await _authService.logout();
     _currentUser = null;

@@ -13,9 +13,12 @@ class CompleteProfileScreen extends StatefulWidget {
 }
 
 class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
+
+  ///controllers snd variables
   final _nameController = TextEditingController();
   bool _saving = false;
 
+  ///handle continue
   Future<void> _handleContinue() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
@@ -38,7 +41,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ///main root of screen
     return Scaffold(
+      ///body of screen
       body: Container(
         decoration: const BoxDecoration(gradient: AppGradients.duskToDawn),
         child: SafeArea(
