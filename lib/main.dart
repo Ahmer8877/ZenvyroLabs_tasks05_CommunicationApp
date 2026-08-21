@@ -15,10 +15,14 @@ import 'screens/splash/splash_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  ///initialize env file
   await dotenv.load(fileName: ".env");
+  ///initialize supabase
   await SupabaseService.initialize();
+  ///initialize notifications
   await NotificationService.initialize();
 
+  /// Initialize OneSignal
   if (!kIsWeb) {
     OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
     OneSignal.initialize(dotenv.env["ONE_SIGNAL_APP_ID"]!);
