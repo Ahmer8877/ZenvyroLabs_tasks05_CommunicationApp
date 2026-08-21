@@ -8,6 +8,7 @@ import '../../cores/services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/theme.dart';
 import '../../widgets/chat_tile.dart';
+import '../../widgets/status_strip.dart';
 import '../chat/chat_screen.dart';
 import '../chat/new_chat_screen.dart';
 
@@ -41,14 +42,22 @@ class _ChatsTabState extends State<ChatsTab> {
         child: const Icon(Icons.chat, color: Colors.white),
       ),
       ///body of screen
-      body: chatProvider.chats.isEmpty
-          ? const Center(child: Text('No chats yet. Tap + to start one.'))
-          : ListView.builder(
-        itemCount: chatProvider.chats.length,
-        itemBuilder: (context, i) {
-          final chat = chatProvider.chats[i];
-          return _ChatListEntry(chat: chat, myId: myId);
-        },
+      body: Column(
+        children: [
+          const StatusStrip(),
+          const Divider(height: 1),
+          Expanded(
+            child: chatProvider.chats.isEmpty
+                ? const Center(child: Text('No chats yet. Tap + to start one.'))
+                : ListView.builder(
+              itemCount: chatProvider.chats.length,
+              itemBuilder: (context, i) {
+                final chat = chatProvider.chats[i];
+                return _ChatListEntry(chat: chat, myId: myId);
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
