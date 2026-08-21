@@ -52,3 +52,5 @@ app.*.map.json
 /android/app/google-services.json
 /supabase/otp_table.sql
 /supabase/webhook_trigger.sql
+/supabase/add_message_deletion.sql
+/supabase/add_status_feature.sql
