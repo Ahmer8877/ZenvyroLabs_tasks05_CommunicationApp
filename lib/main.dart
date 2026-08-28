@@ -4,13 +4,18 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:provider/provider.dart';
 import 'cores/providers/auth_provider.dart';
+import 'cores/providers/call_provider.dart';
 import 'cores/providers/chat_provider.dart';
+import 'cores/providers/connection_provider.dart';
 import 'cores/providers/theme_provider.dart';
 import 'cores/services/notification_service.dart';
 import 'cores/services/supabase_service.dart';
 import 'utils/constants.dart';
 import 'utils/theme.dart';
 import 'screens/splash/splash_screen.dart';
+
+final navigatorKey = GlobalKey<NavigatorState>();
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,10 +48,13 @@ class ChronicleApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()..loadCurrentProfile()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ConnectionProvider()),
+        ChangeNotifierProvider(create: (_) => CallProvider(navigatorKey)..startListening(),),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) {
           return MaterialApp(
+            navigatorKey: navigatorKey,
             title: 'Chronicle Chat',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,

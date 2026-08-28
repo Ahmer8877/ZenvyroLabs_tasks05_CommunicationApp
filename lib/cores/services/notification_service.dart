@@ -13,8 +13,7 @@ class NotificationService {
   static Future<void> initialize() async {
     if (kIsWeb) return; // local notifications not supported on web
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const iosSettings = DarwinInitializationSettings();
-    const settings = InitializationSettings(android: androidSettings, iOS: iosSettings);
+    const settings = InitializationSettings(android: androidSettings);
     await _plugin.initialize(settings: settings);
     await requestPermissions();
   }
@@ -28,9 +27,6 @@ class NotificationService {
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await androidImpl?.requestNotificationsPermission();
 
-    final iosImpl = _plugin
-        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
-    await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
   }
       ///show capsule unlocked notification
   static Future<void> showCapsuleUnlockedNotification({

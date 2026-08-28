@@ -16,6 +16,7 @@ import '../../utils/constants.dart';
 import '../../widgets/message_bubble.dart';
 import '../../widgets/date_separator.dart';
 import '../../utils/theme.dart';
+import '../call/outgoing_call_screen.dart';
 import '../capsule/create_capsule_screen.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -356,6 +357,23 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.call),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => OutgoingCallScreen(
+                    receiverId: widget.otherUserId,
+                    receiverName: _otherUser?.name ?? 'User',
+                    receiverPhotoUrl: _otherUser?.photoUrl ?? '',
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       ///body of screen
       body: Column(

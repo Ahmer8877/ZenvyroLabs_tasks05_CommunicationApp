@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../utils/constants.dart';
 
 /// Wraps Supabase initialization and gives easy access to the client.

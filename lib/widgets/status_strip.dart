@@ -73,8 +73,6 @@ class _MyStatusCircle extends StatelessWidget {
   final List<StatusModel> statuses;
   const _MyStatusCircle({required this.statuses});
 
-  Color _hexToColor(String hex) => Color(int.parse(hex.replaceFirst('#', '0xFF')));
-
   @override
   Widget build(BuildContext context) {
     final hasStatus = statuses.isNotEmpty;

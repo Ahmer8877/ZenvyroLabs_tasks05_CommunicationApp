@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../cores/providers/call_provider.dart';
 import '../../widgets/animated_bottom_nav.dart';
 import 'chats_tab.dart';
 import 'capsules_tab.dart';
@@ -21,6 +23,12 @@ class _HomeScreenState extends State<HomeScreen> {
     BottomNavEntry(icon: Icons.lock_clock_outlined, activeIcon: Icons.lock_clock, label: 'Capsules'),
     BottomNavEntry(icon: Icons.person_outline, activeIcon: Icons.person, label: 'Profile'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<CallProvider>().startListening();
+  }
 
   @override
   Widget build(BuildContext context) {

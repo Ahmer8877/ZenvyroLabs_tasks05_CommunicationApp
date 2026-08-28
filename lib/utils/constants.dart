@@ -23,3 +23,7 @@ class AppConstants {
   static const String appName = 'Chronicle';
   static const String appTagline = 'Chat now. Unlock later.';
 }
+
+class AgoraConfig {
+  static final String appId = dotenv.env['YOUR_AGORA_APP_ID']!;
+}

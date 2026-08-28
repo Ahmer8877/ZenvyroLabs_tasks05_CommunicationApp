@@ -4,6 +4,8 @@ import '../../cores/models/chat_model.dart';
 import '../../cores/models/user_model.dart';
 import '../../cores/providers/auth_provider.dart';
 import '../../cores/providers/chat_provider.dart';
+import '../../cores/providers/connection_provider.dart';
+import '../../cores/services/connection_service.dart';
 import '../../cores/services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/theme.dart';
@@ -11,6 +13,7 @@ import '../../widgets/chat_tile.dart';
 import '../../widgets/status_strip.dart';
 import '../chat/chat_screen.dart';
 import '../chat/new_chat_screen.dart';
+import '../connections/connection_requests_screen.dart';
 
 class ChatsTab extends StatefulWidget {
   const ChatsTab({super.key});
@@ -24,24 +27,43 @@ class _ChatsTabState extends State<ChatsTab> {
   void initState() {
     super.initState();
     context.read<ChatProvider>().listenToChats();
+    context.read<ConnectionProvider>().listenForMyRequestUpdates();
   }
 
   @override
   Widget build(BuildContext context) {
-    ///chat and auth provider
     final chatProvider = context.watch<ChatProvider>();
     final myId = context.read<AuthProvider>().currentUser?.id ?? '';
 
-    ///main root of screen
     return Scaffold(
-      ///app bar
-      appBar: AppBar(title: const Text('Chronicle')),
+      appBar: AppBar(
+        title: const Text('Chronicle'),
+        actions: [
+          StreamBuilder<List<Map<String, dynamic>>>(
+            stream: ConnectionService().streamIncomingRequests(),
+            builder: (context, snapshot) {
+              final count = snapshot.data?.length ?? 0;
+              return IconButton(
+                icon: Badge(
+                  isLabelVisible: count > 0,
+                  label: Text('$count'),
+                  child: const Icon(Icons.person_add_alt_1_outlined),
+                ),
+                tooltip: 'Connection requests',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ConnectionRequestsScreen()),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.emberAmber,
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NewChatScreen())),
         child: const Icon(Icons.chat, color: Colors.white),
       ),
-      ///body of screen
       body: Column(
         children: [
           const StatusStrip(),
