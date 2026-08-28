@@ -54,3 +54,4 @@ app.*.map.json
 /supabase/webhook_trigger.sql
 /supabase/add_message_deletion.sql
 /supabase/add_status_feature.sql
+/supabase/add_connections_feature.sql
